@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Class 5F - Planetary Dashboard</title>
+    <style>
+        /* --- Tema Warna Deep Space & Planet --- */
+        :root {
+            --space-dark: #050510;
+            --space-card: rgba(15, 23, 42, 0.65);
+            --nebula-purple: #a855f7;
+            --planet-ring: #f59e0b;
+            --neon-cyan: #06b6d4;
+            --text-light: #f1f5f9;
+            --text-dim: #94a3b8;
+            --sidebar-width: 280px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, sans-serif;
+        }
+
+        /* Motif Background Bintang & Angkasa */
+        body {
+            background-color: var(--space-dark);
+            background-image: 
+                radial-gradient(white, rgba(255,255,255,.2) 2px, transparent 40px),
+                radial-gradient(white, rgba(255,255,255,.15) 1px, transparent 30px),
+                radial-gradient(white, rgba(255,255,255,.1) 2px, transparent 40px);
+            background-size: 550px 550px, 350px 350px, 250px 250px;
+            background-position: 0 0, 40px 60px, 130px 270px;
+            color: var(--text-light);
+            display: flex;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Ornamen Dekorasi Planet Kosmik */
+        body::before {
+            content: '';
+            position: fixed;
+            top: -100px;
+            right: -100px;
+            width: 350px;
+            height: 350px;
+            background: radial-gradient(circle, var(--planet-ring) 20%, var(--nebula-purple) 60%, transparent 100%);
+            border-radius: 50%;
+            opacity: 0.2;
+            filter: blur(40px);
+            z-index: -1;
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            bottom: -50px;
+            left: 200px;
+            width: 250px;
+            height: 250px;
+            background: radial-gradient(circle, var(--neon-cyan) 10%, transparent 70%);
+            border-radius: 50%;
+            opacity: 0.25;
+            filter: blur(30px);
+            z-index: -1;
+        }
+
+        /* --- SISTEM MENU ALUR BARU (ALUR MASUK) --- */
+        #loading-screen, #login-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            background-color: var(--space-dark);
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+
+        /* Menggunakan Latar Belakang Gambar Sekolah untuk Loading & Login */
+        #loading-screen, #login-screen {
+            background-image: linear-gradient(rgba(5, 5, 16, 0.75), rgba(5, 5, 16, 0.85)), url('https://files.catbox.moe/fuei6s.jpg');
+        }
+
+        .loading-title {
+            text-align: center;
+            margin-bottom: 40px;
+            animation: pulse 2s infinite;
+        }
+
+        .loading-title h1 {
+            font-size: 2.8rem;
+            font-weight: 900;
+            letter-spacing: 5px;
+            background: linear-gradient(45deg, var(--neon-cyan), var(--nebula-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-transform: uppercase;
+        }
+
+        .loading-title p {
+            color: var(--planet-ring);
+            font-size: 1.2rem;
+            letter-spacing: 3px;
+            margin-top: 10px;
+            font-weight: 600;
+        }
+
+        /* Desain Progress Bar Antariksa */
+        .progress-container {
+            width: 320px;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid rgba(6, 182, 212, 0.2);
+            box-shadow: 0 0 15px rgba(6, 182, 212, 0.2);
+        }
+
+        .progress-bar {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, var(--neon-cyan), var(--nebula-purple));
+            box-shadow: 0 0 10px var(--neon-cyan);
+            transition: width 0.1s linear;
+        }
+
+        .loading-status {
+            margin-top: 15px;
+            font-family: monospace;
+            color: var(--text-dim);
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+        }
+
+        /* Menu Login / Input Nama */
+        .login-box {
+            background: rgba(10, 10, 25, 0.8);
+            border: 1px solid rgba(168, 85, 247, 0.3);
+            box-shadow: 0 0 30px rgba(168, 85, 247, 0.2);
+            padding: 40px;
+            border-radius: 24px;
+            text-align: center;
+            max-width: 450px;
+            width: 90%;
+            backdrop-filter: blur(15px);
+            transform: scale(0.9);
+            opacity: 0;
+            animation: loginShow 0.6s 0.2s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        @keyframes loginShow {
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .login-box h2 {
+            font-size: 1.8rem;
+            color: #ffffff;
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+        }
+
+        .login-box p {
+            color: var(--text-dim);
+            margin-bottom: 30px;
+            font-size: 0.95rem;
+        }
+
+        .input-group {
+            position: relative;
+            margin-bottom: 25px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 14px 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(6, 182, 212, 0.3);
+            outline: none;
+            border-radius: 12px;
+            color: #ffffff;
+            font-size: 1rem;
+            text-align: center;
+            font-weight: 600;
+            letter-spacing: 1px;
+            transition: all 0.3s;
+        }
+
+        .input-group input:focus {
+            border-color: var(--neon-cyan);
+            background: rgba(6, 182, 212, 0.05);
+            box-shadow: 0 0 15px rgba(6, 182, 212, 0.3);
+        }
+
+        .btn-masuk {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(45deg, var(--neon-cyan), var(--nebula-purple));
+            border: none;
+            outline: none;
+            color: #ffffff;
+            font-size: 1rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            border-radius: 12px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(6, 182, 212, 0.3);
+            transition: all 0.3s;
+            text-transform: uppercase;
+        }
+
+        .btn-masuk:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(168, 85, 247, 0.4);
+            filter: brightness(1.1);
+        }
+
+        /* Tampilan Teks Welcome Animasi */
+        .welcome-animation-text {
+            font-size: 2.5rem;
+            font-weight: 800;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            background: linear-gradient(to right, #ffffff, var(--neon-cyan));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 20px rgba(6, 182, 212, 0.5);
+            text-align: center;
+            padding: 20px;
+            display: none;
+            animation: spaceJump 0.8s ease forwards;
+        }
+
+        /* Tombol Kontrol Audio Pojok Halaman */
+        .audio-control-panel {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 10000;
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid rgba(6, 182, 212, 0.4);
+            padding: 10px 15px;
+            border-radius: 30px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 0 15px rgba(6, 182, 212, 0.2);
+            backdrop-filter: blur(10px);
+        }
+
+        .audio-btn {
+            background: none;
+            border: none;
+            color: var(--neon-cyan);
+            font-size: 1.2rem;
+            cursor: pointer;
+            outline: none;
+            transition: transform 0.2s;
+        }
+
+        .audio-btn:hover {
+            transform: scale(1.1);
+        }
+
+        /* --- Dashboard Wrapper (Sembunyi Saat Loading/Login) --- */
+        #app-wrapper {
+            display: none; /* Diaktifkan oleh sistem JS setelah login */
+            width: 100%;
+            min-height: 100vh;
+        }
+
+        /* --- Sidebar Kontrol Misi --- */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: rgba(5, 5, 15, 0.85);
+            backdrop-filter: blur(20px);
+            padding: 40px 25px;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            border-right: 1px solid rgba(6, 182, 212, 0.2);
+            box-shadow: 5px 0 25px rgba(0,0,0,0.5);
+            z-index: 10;
+        }
+
+        .sidebar-brand {
+            font-size: 1.6rem;
+            font-weight: 800;
+            background: linear-gradient(45deg, var(--neon-cyan), var(--nebula-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 50px;
+            text-align: center;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            border-bottom: 1px dashed rgba(255,255,255,0.1);
+            padding-bottom: 15px;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .sidebar-menu a {
+            color: var(--text-dim);
+            text-decoration: none;
+            padding: 14px 20px;
+            border-radius: 12px;
+            display: block;
+            font-weight: 600;
+            letter-spacing: 1px;
+            border: 1px solid transparent;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .sidebar-menu a:hover, .sidebar-menu a.active {
+            background: rgba(6, 182, 212, 0.1);
+            color: var(--neon-cyan);
+            border-color: rgba(6, 182, 212, 0.4);
+            box-shadow: 0 0 15px rgba(6, 182, 212, 0.2);
+            transform: translateX(5px);
+        }
+
+        /* --- Area Konten Utama --- */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            flex-grow: 1;
+            padding: 50px;
+        }
+
+        /* Sistem Pemisah Halaman */
+        .page-section {
+            display: none;
+            animation: spaceJump 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        @keyframes spaceJump {
+            from { opacity: 0; transform: scale(0.96) translateY(20px); filter: blur(5px); }
+            to { opacity: 1; transform: scale(1) translateY(0); filter: blur(0); }
+        }
+
+        h2.page-title {
+            font-size: 2.2rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            margin-bottom: 35px;
+            text-transform: uppercase;
+            color: #ffffff;
+            text-shadow: 0 0 10px rgba(6, 182, 212, 0.5);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        h2.page-title::before {
+            content: '✦';
+            color: var(--planet-ring);
+            animation: pulse 2s infinite;
+        }
+
+        /* --- Efek Glassmorphism Pada Kartu --- */
+        .glass-card {
+            background: var(--space-card);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            position: relative;
+            overflow: hidden;
+            height: 100%;
+        }
+
+        /* --- Hub Statistik Planet (Dashboard) --- */
+        .stats-space-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .stat-orbit {
+            text-align: center;
+            border-top: 3px solid var(--neon-cyan);
+            animation: floatEffect 4s ease-in-out infinite alternate;
+        }
+        .stat-orbit:nth-child(2) { border-top-color: var(--nebula-purple); }
+
+        @keyframes floatEffect {
+            from { transform: translateY(0px); }
+            to { transform: translateY(-10px); }
+        }
+
+        .stat-orbit h3 {
+            font-size: 0.85rem;
+            letter-spacing: 2px;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            margin-bottom: 15px;
+        }
+
+        .stat-orbit .counter-number {
+            font-size: 3rem;
+            font-weight: 800;
+            font-family: monospace;
+            background: linear-gradient(to bottom, #ffffff, var(--text-dim));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .grid-two-column {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 30px;
+        }
+
+        /* --- Desain Daftar Murid / Kru Astronot --- */
+        .crew-table-wrapper {
+            overflow-x: auto;
+            border-radius: 16px;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .crew-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: rgba(11, 15, 30, 0.6);
+            text-align: left;
+        }
+
+        .crew-table th, .crew-table td {
+            padding: 14px 20px;
+        }
+
+        .crew-table th {
+            background-color: rgba(5, 5, 15, 0.9);
+            color: var(--neon-cyan);
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+            border-bottom: 2px solid rgba(6, 182, 212, 0.3);
+        }
+
+        .crew-table tr {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .crew-table tr:hover {
+            background: rgba(168, 85, 247, 0.08);
+        }
+
+        .role-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            display: inline-block;
+        }
+        .role-core { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid #f59e0b; }
+        .role-crew { background: rgba(255, 255, 255, 0.05); color: var(--text-dim); }
+
+        /* --- Jadwal Log Misi Komprehensif --- */
+        .mission-schedule-wrapper {
+            overflow-x: auto;
+            border-radius: 16px;
+        }
+
+        .schedule-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: rgba(11, 15, 30, 0.6);
+            text-align: center;
+            font-size: 0.9rem;
+        }
+
+        .schedule-table th, .schedule-table td {
+            padding: 12px 10px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .schedule-table th {
+            background: rgba(5, 5, 15, 0.9);
+            color: var(--neon-cyan);
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .schedule-table td.time-col {
+            font-family: monospace;
+            color: var(--planet-ring);
+            background: rgba(0, 0, 0, 0.2);
+            font-weight: bold;
+        }
+
+        .schedule-table td.break-row {
+            background: rgba(168, 85, 247, 0.15);
+            color: #e9d5ff;
+            font-style: italic;
+            letter-spacing: 2px;
+            font-weight: bold;
+        }
+
+        /* --- Galeri Foto Ekspedisi --- */
+        .space-gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            align-items: start;
+        }
+
+        .gallery-orbit-card {
+            padding: 0;
+            border-radius: 20px;
+            transition: all 0.4s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .gallery-orbit-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(6, 182, 212, 0.25);
+            border-color: rgba(6, 182, 212, 0.5);
+        }
+
+        .image-viewport {
+            width: 100%;
+            height: 240px;
+            overflow: hidden;
+            border-radius: 20px 20px 0 0;
+            background: #111;
+            position: relative;
+        }
+
+        .image-viewport img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .gallery-orbit-card:hover .image-viewport img {
+            transform: scale(1.05);
+        }
+
+        .image-caption {
+            padding: 20px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .image-caption h4 {
+            color: #ffffff;
+            margin-bottom: 8px;
+            font-size: 1.1rem;
+        }
+
+        .image-caption p {
+            color: var(--text-dim);
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.4; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.02); }
+        }
+
+        @media (max-width: 992px) {
+            body { flex-direction: column; }
+            .sidebar { width: 100%; height: auto; position: relative; padding: 25px 20px; border-bottom: 1px solid rgba(6, 182, 212, 0.2); }
+            .sidebar-brand { margin-bottom: 25px; }
+            .sidebar-menu { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 10px; }
+            .main-content { margin-left: 0; padding: 25px; }
+            .image-viewport { height: 200px; }
+        }
+    </style>
+</head>
+<body>
+
+    <audio id="bg-space-music" loop autoplay>
+        <source src="https://files.catbox.moe/3u4n9i.mp3" type="audio/mpeg">
+        Browser Anda tidak mendukung elemen audio.
+    </audio>
+
+    <div class="audio-control-panel">
+        <button class="audio-btn" id="music-toggle-btn">🎵 Play/Pause</button>
+    </div>
+
+    <div id="loading-screen">
+        <div class="loading-title">
+            <h1>KELAS 5F</h1>
+            <p>MI NURUL FALAH AREMAN</p>
+        </div>
+        <div class="progress-container">
+            <div class="progress-bar" id="load-bar"></div>
+        </div>
+        <div class="loading-status" id="load-text">Menginisialisasi Sistem Koordinat... 0%</div>
+    </div>
+
+    <div id="login-screen" style="display: none; opacity: 0;">
+        <div class="login-box" id="login-form-box">
+            <h2>SELAMAT DATANG DI KELAS 5F</h2>
+            <p>Silahkan masukkan nama identitas awak kru Anda</p>
+            <div class="input-group">
+                <input type="text" id="username-input" placeholder="Ketik nama Anda di sini..." autocomplete="off">
+            </div>
+            <button class="btn-masuk" id="btn-login-trigger">Masuk</button>
+        </div>
+        <div class="welcome-animation-text" id="welcome-text-display"></div>
+    </div>
+
+
+    <div id="app-wrapper">
+        <nav class="sidebar">
+            <div class="sidebar-brand">5F PLANET SPACE</div>
+            <ul class="sidebar-menu">
+                <li><a href="#dashboard" class="active">🚀 Dashboard</a></li>
+                <li><a href="#murid">👨‍🚀 Kru Awak (21)</a></li>
+                <li><a href="#jadwal">📅 Log Misi Jadwal</a></li>
+                <li><a href="#galeri">🌌 Dokumen Galeri</a></li>
+            </ul>
+        </nav>
+
+        <main class="main-content">
+
+            <section id="dashboard" class="page-section" style="display: block;">
+                <h2 class="page-title">Sistem Kontrol Utama Kelas 5F</h2>
+                
+                <div class="stats-space-grid">
+                    <div class="glass-card stat-orbit">
+                        <h3>Total Anggota Kru</h3>
+                        <div class="counter-number">21</div>
+                    </div>
+                    <div class="glass-card stat-orbit">
+                        <h3>Identitas Basis</h3>
+                        <div class="counter-number" style="font-size: 1.8rem; padding-top: 15px;">MIS NURUL FALAH</div>
+                    </div>
+                </div>
+
+                <div class="grid-two-column">
+                    <div class="glass-card">
+                        <h3 style="color: var(--neon-cyan); margin-bottom: 15px;">📡 Informasi Pembuat Website</h3>
+                        <p style="color: var(--text-dim); font-size: 0.95rem; line-height: 1.7;">
+                            Selamat datang di Website Kelas 5F<strong id="user-greeting-dashboard">Website Ini di Buat oleh Hafizh Eza Pratama</strong>websitr khusus Kelas 5F.
+                        </p>
+                    </div>
+                    <div class="glass-card">
+                        <h3 style="color: var(--planet-ring); margin-bottom: 15px;">🪐 Otoritas Pimpinan</h3>
+                        <p style="color: var(--text-dim); font-size: 0.95rem; line-height: 1.6;">
+                            <strong>Guru Kelas:</strong> Syamsul Anwar, S.Pd.<br>
+                            <strong>Sektor Pangkalan:</strong> Depok, Bumi.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+
+            <section id="murid" class="page-section">
+                <h2 class="page-title">Manifestasi Data Kru (Siswa)</h2>
+                <div class="glass-card" style="padding: 15px;">
+                    <div class="crew-table-wrapper">
+                        <table class="crew-table">
+                            <thead>
+                                <tr>
+                                    <th>No</th>
+                                    <th>Nama Lengkap Awak</th>
+                                    <th>Otoritas / Jabatan Sektor</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>1</td><td>affan</td><td><span class="role-badge role-crew">Kru Siswa</span></td></tr>
+                                <tr><td>2</td><td>aisyah</td><td><span class="role-badge role-crew">Kru Siswa</span></td></tr>
+                                <tr><td>3</td><td>ali</td><td><span class="role-badge role-core">🛡️ Keamanan</span></td></tr>
+                                <tr><td>4</td><td>alifiyah</td><td><span class="role-badge role-core">📝 Sekretaris</span></td></tr>
+                                <tr><td>5</td><td>shidqia</td><td><span class="role-badge role-core">📝 Sekretaris</span></td></tr>
+                                <tr><td>6</td><td>avika</td><td><span class="role-badge role-core">✨ Kebersihan</span></td></tr>
+                                <tr><td>7</td><td>daffa</td><td><span class="role-badge role-crew">Kru Siswa</span></td></tr>
+                                <tr><td>8</td><td>furqon</td><td><span class="role-badge role-crew">Kru Siswa</span></td></tr>
+                                <tr><td>9</td><td>hafizh</td><td><span class="role-badge role-crew">Kru Siswa</span></td></tr>
+                                <tr><td>10</td><td>haifa</td><td><span class="role-badge role-crew">Kru Siswa</span></td></tr>
+                                <tr><td>11</td><td>fadla</td><td><span class="role-badge role-core">🚀 Wakil Ketua Kelas</span></td></tr>
+                                <tr><td>12</td><td>kiran</td><td><span class="role-badge role-crew">Kru Siswa</span></td></tr>
+                                <tr><td>13</td><td>krishna</td><td><span class="role-badge role-core">💰 Bendahara</span></td></tr>
+                                <tr><td>14</td><td>majid</td><td><span class="role-badge role-crew">Kru Siswa</span></td></tr>
+                                <tr><td>15</td><td>alip</td><td><span class="role-badge role-crew">Kru Siswa</span></td></tr>
+                                <tr><td>16</td><td>fathan</td><td><span class="role-badge role-core">🛸 Ketua Kelas</span></td></tr>
+                                <tr><td>17</td><td>aqsho</td><td><span class="role-badge role-core">🛡️ Keamanan</span></td></tr>
+                                <tr><td>18</td><td>fia</td><td><span class="role-badge role-core">✨ Kebersihan</span></td></tr>
+                                <tr><td>19</td><td>rai</td><td><span class="role-badge role-crew">Kru Siswa</span></td></tr>
+                                <tr><td>20</td><td>sabirah</td><td><span class="role-badge role-core">💰 Bendahara</span></td></tr>
+                                <tr><td>21</td><td>syailendra</td><td><span class="role-badge role-crew">Kru Siswa</span></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+
+            <section id="jadwal" class="page-section">
+                <h2 class="page-title">Log Transmisi Misi Harian (Jadwal)</h2>
+                <div class="glass-card" style="padding: 15px;">
+                    <div class="mission-schedule-wrapper">
+                        <table class="schedule-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 120px;">Waktu</th>
+                                    <th>Senin</th>
+                                    <th>Selasa</th>
+                                    <th>Rabu</th>
+                                    <th>Kamis</th>
+                                    <th>Jum'at</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="time-col">07.00 - 07.35</td>
+                                    <td>Bimbingan Solat & Murojaah</td>
+                                    <td>Bimbingan Solat & Murojaah</td>
+                                    <td>Bimbingan Solat & Murojaah</td>
+                                    <td>Bimbingan Solat & Murojaah</td>
+                                    <td>Bimbingan Solat & Murojaah</td>
+                                </tr>
+                                <tr>
+                                    <td class="time-col">07.35 - 08.10</td>
+                                    <td>Pend. Pancasila</td>
+                                    <td>Akidah Akhlak</td>
+                                    <td>SKI</td>
+                                    <td>Bahasa Indonesia</td>
+                                    <td>PJOK</td>
+                                </tr>
+                                <tr>
+                                    <td class="time-col">08.10 - 08.45</td>
+                                    <td>Pend. Pancasila</td>
+                                    <td>Akidah Akhlak</td>
+                                    <td>SKI</td>
+                                    <td>Bahasa Indonesia</td>
+                                    <td>PJOK</td>
+                                </tr>
+                                <tr>
+                                    <td class="time-col">08.45 - 09.20</td>
+                                    <td>Al Qur'an Hadits</td>
+                                    <td>Bahasa Indonesia</td>
+                                    <td>IPAS</td>
+                                    <td>Fikih</td>
+                                    <td>PJOK</td>
+                                </tr>
+                                <tr>
+                                    <td class="time-col">09.20 - 09.55</td>
+                                    <td>Al Qur'an Hadits</td>
+                                    <td>TIK</td>
+                                    <td>IPAS</td>
+                                    <td>Muhadoroh</td>
+                                    <td>Istirahat</td>
+                                </tr>
+                                <tr>
+                                    <td class="time-col">09.55 - 10.25</td>
+                                    <td colspan="4" class="break-row">🚀 ISTIRAHAT 🚀</td>
+                                    <td>Bahasa Arab</td>
+                                </tr>
+                                <tr>
+                                    <td class="time-col">10.25 - 11.00</td>
+                                    <td>Pend. Pancasila</td>
+                                    <td>TIK</td>
+                                    <td>Matematika</td>
+                                    <td>Fikih</td>
+                                    <td>Bahasa Arab</td>
+                                </tr>
+                                <tr>
+                                    <td class="time-col">11.00 - 11.35</td>
+                                    <td>Pend. Pancasila</td>
+                                    <td>LUKIS</td>
+                                    <td>Matematika</td>
+                                    <td>Bahasa Inggris</td>
+                                    <td style="background: rgba(0,0,0,0.4); color: var(--text-dim);">Selesai</td>
+                                </tr>
+                                <tr>
+                                    <td class="time-col">11.35 - 12.10</td>
+                                    <td>Seni dan Budaya</td>
+                                    <td>LUKIS</td>
+                                    <td>Matematika</td>
+                                    <td>Bahasa Inggris</td>
+                                    <td style="background: rgba(0,0,0,0.4); color: var(--text-dim);">Selesai</td>
+                                </tr>
+                                <tr>
+                                    <td class="time-col">12.10 - 13.00</td>
+                                    <td colspan="4" class="break-row">🌌 ISTIRAHAT, SHALAT DZUHUR BERJAMA'AH & MAKAN SIANG 🌌</td>
+                                    <td style="background: rgba(0,0,0,0.4); color: var(--text-dim);">Selesai</td>
+                                </tr>
+                                <tr>
+                                    <td class="time-col">13.00 - 13.35</td>
+                                    <td>Seni dan Budaya</td>
+                                    <td>Matematika</td>
+                                    <td>Bahasa Indonesia</td>
+                                    <td>IPAS</td>
+                                    <td style="background: rgba(0,0,0,0.4); color: var(--text-dim);">Selesai</td>
+                                </tr>
+                                <tr>
+                                    <td class="time-col">13.35 - 14.10</td>
+                                    <td>Seni dan Budaya</td>
+                                    <td>Matematika</td>
+                                    <td>Bahasa Indonesia</td>
+                                    <td>IPAS</td>
+                                    <td style="background: rgba(0,0,0,0.4); color: var(--text-dim);">Selesai</td>
+                                </tr>
+                                <tr>
+                                    <td class="time-col">14.10 - 14.45</td>
+                                    <td>TAHFIDZ</td>
+                                    <td>TAHFIDZ</td>
+                                    <td>Bahasa Indonesia</td>
+                                    <td>IPAS</td>
+                                    <td style="background: rgba(0,0,0,0.4); color: var(--text-dim);">Selesai</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+
+            <section id="galeri" class="page-section">
+                <h2 class="page-title">Arsip Dokumentasi Galaksi 5F</h2>
+                <div class="space-gallery">
+                    
+                    <div class="glass-card gallery-orbit-card">
+                        <div class="image-viewport">
+                            <img src="https://files.catbox.moe/uekkcn.jpg" alt="Misi Donasi Sembako">
+                        </div>
+                        <div class="image-caption">
+                            <h4>Misi Kemanusiaan: Berbagi Sembako</h4>
+                            <p>Kru awak 5F berpose bersama hasil pengumpulan logistik sembako untuk posko kemanusiaan.</p>
+                        </div>
+                    </div>
+
+                    <div class="glass-card gallery-orbit-card">
+                        <div class="image-viewport">
+                            <img src="https://files.catbox.moe/jaovau.jpg" alt="Market Day Festival">
+                        </div>
+                        <div class="image-caption">
+                            <h4>Expedisi Market Day Nusantara</h4>
+                            <p>Dokumentasi partisipasi kru 5F dalam festival jajanan nusantara dan modern di pangkalan.</p>
+                        </div>
+                    </div>
+
+                    <div class="glass-card gallery-orbit-card">
+                        <div class="image-viewport">
+                            <img src="https://files.catbox.moe/9xtlmf.jpg" alt="Foto Bersama Seragam Kuning">
+                        </div>
+                    </div>
+
+                    <div class="glass-card gallery-orbit-card">
+                        <div class="image-viewport">
+                            <img src="https://files.catbox.moe/qn9phc.jpg" alt="Latihan Salat Bersama">
+                        </div>
+                        <div class="image-caption">
+                            <h4>Muhadoro</h4>
+                            <p>Tampil Pentas Muhadoro.</p>
+                        </div>
+                    </div>
+
+                    <div class="glass-card gallery-orbit-card">
+                        <div class="image-viewport">
+                            <img src="https://files.catbox.moe/gcdtw2.jpg" alt="Pentas Seni Budaya">
+                        </div>
+                        <div class="image-caption">
+                            <h4>Pentas Gelar Budaya</h4>
+                            <p>Momen kru awak 5F berpose dengan berbagai kostum budaya setelah penampilan pentas seni.</p>
+                        </div>
+                    </div>
+
+                    <div class="glass-card gallery-orbit-card">
+                        <div class="image-viewport">
+                            <img src="https://files.catbox.moe/jaig7i.jpg" alt="Kunjungan Bioskop">
+                        </div>
+                        <div class="image-caption">
+                            <h4>Ekspedisi Observasi Hiburan</h4>
+                            <p>Sesi foto santai kru 5F saat melakukan kunjungan ke bioskop stasiun pangkalan.</p>
+                        </div>
+                    </div>
+
+                    <div class="glass-card gallery-orbit-card">
+                        <div class="image-viewport">
+                            <img src="https://files.catbox.moe/k020r4.jpg" alt="Ulang Tahun Wali Kelas">
+                        </div>
+                        <div class="image-caption">
+                            <h4>Perayaan Rotasi Pimpinan Kelas</h4>
+                            <p>Kru kejutan merayakan ulang tahun Wali Kelas di ruang kendali utama 5F.</p>
+                        </div>
+                    </div>
+
+                    <div class="glass-card gallery-orbit-card">
+                        <div class="image-viewport">
+                            <img src="https://files.catbox.moe/fuei6s.jpg" alt="Foto Depan Gedung Sekolah">
+                        </div>
+                        <div class="image-caption">
+                            <h4>Dokumentasi Fasad Pangkalan Pusat</h4>
+                            <p>Foto resmi seluruh kru 5F di depan gedung stasiun pangkalan MIS Nurul Falah.</p>
+                        </div>
+                    </div>
+
+                    <div class="glass-card gallery-orbit-card">
+                        <div class="image-viewport">
+                            <img src="https://files.catbox.moe/zef2j6.jpg" alt="Foto Pose Bersila Batik">
+                        </div>
+                        <div class="image-caption">
+                            <h4>Koordinasi Batik & Pose Bersila</h4>
+                            <p>Dokumentasi formal kru 5F dengan seragam batik, berpose bersila di ruang observasi.</p>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script>
+        // --- LOGIK ALUR ANIMASI LOADING & MASUK INPUT NAMA ---
+        const loadBar = document.getElementById('load-bar');
+        const loadText = document.getElementById('load-text');
+        const loadingScreen = document.getElementById('loading-screen');
+        const loginScreen = document.getElementById('login-screen');
+        const loginFormBox = document.getElementById('login-form-box');
+        const welcomeTextDisplay = document.getElementById('welcome-text-display');
+        const appWrapper = document.getElementById('app-wrapper');
+        const usernameInput = document.getElementById('username-input');
+        const btnLoginTrigger = document.getElementById('btn-login-trigger');
+        const userGreetingDashboard = document.getElementById('user-greeting-dashboard');
+        
+        // Elemen Audio Musik Kontrol
+        const bgSpaceMusic = document.getElementById('bg-space-music');
+        const musicToggleBtn = document.getElementById('music-toggle-btn');
+
+        // Mencoba langsung memutar lagu saat web di-load (Akan dicoba, namun kemungkinan diblokir browser sebelum user klik sesuatu)
+        window.addEventListener('DOMContentLoaded', () => {
+            bgSpaceMusic.play().catch(() => {
+                console.log("Autoplay awal diblokir oleh kebijakan keamanan browser. Audio akan diputar otomatis setelah user mengklik tombol Masuk.");
+            });
+        });
+
+        // Simulasi Proses Loading Progresif Kosmik
+        let progress = 0;
+        const loadingPhrases = [
+            "Menghubungkan ke Stasiun MI Nurul Falah...",
+            "Sinkronisasi Data Kru Kabin 5F...",
+            "Memuat Peta Orbit Galaksi Sekolah...",
+            "Membuka Gerbang Pangkalan Utama..."
+        ];
+
+        const interval = setInterval(() => {
+            progress += Math.floor(Math.random() * 8) + 2;
+            if (progress > 100) progress = 100;
+
+            loadBar.style.width = `${progress}%`;
+            
+            let currentPhrase = loadingPhrases[0];
+            if(progress > 25 && progress <= 50) currentPhrase = loadingPhrases[1];
+            if(progress > 50 && progress <= 80) currentPhrase = loadingPhrases[2];
+            if(progress > 80) currentPhrase = loadingPhrases[3];
+
+            loadText.innerText = `${currentPhrase} ${progress}%`;
+
+            if (progress === 100) {
+                clearInterval(interval);
+                setTimeout(() => {
+                    loadingScreen.style.opacity = '0';
+                    setTimeout(() => {
+                        loadingScreen.style.display = 'none';
+                        loginScreen.style.display = 'flex';
+                        setTimeout(() => {
+                            loginScreen.style.opacity = '1';
+                        }, 50);
+                    }, 800);
+                }, 500);
+            }
+        }, 120);
+
+        // Aksi ketika menekan tombol MASUK
+        btnLoginTrigger.addEventListener('click', () => {
+            const namaKru = usernameInput.value.trim();
+            
+            if (namaKru === "") {
+                usernameInput.style.borderColor = "#ef4444";
+                alert("Harap masukkan nama Anda terlebih dahulu sebelum masuk ke pangkalan!");
+                return;
+            }
+
+            // PENTING: Memicu pemutaran audio secara paksa saat tombol diklik (Memenuhi interaksi user)
+            bgSpaceMusic.play().catch(error => console.log("Gagal memutar musik:", error));
+
+            loginFormBox.style.display = 'none';
+            welcomeTextDisplay.innerText = `WELCOME TO 5F, ${namaKru.toUpperCase()}!`;
+            welcomeTextDisplay.style.display = 'block';
+
+            setTimeout(() => {
+                loginScreen.style.opacity = '0';
+                setTimeout(() => {
+                    loginScreen.style.display = 'none';
+                    userGreetingDashboard.innerHTML = `<strong>${namaKru}</strong> sebagai kru kehormatan di <strong>Kelas 5F (Fullday)</strong>`;
+                    appWrapper.style.display = 'block';
+                }, 800);
+            }, 2500);
+        });
+
+        usernameInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                btnLoginTrigger.click();
+            }
+        });
+
+        // Kontrol Tombol Play/Pause Manual di Pojok Kanan Bawah
+        musicToggleBtn.addEventListener('click', () => {
+            if (bgSpaceMusic.paused) {
+                bgSpaceMusic.play();
+                musicToggleBtn.innerText = "🎵 Playing";
+                musicToggleBtn.style.color = "var(--neon-cyan)";
+            } else {
+                bgSpaceMusic.pause();
+                musicToggleBtn.innerText = "🔇 Muted";
+                musicToggleBtn.style.color = "var(--text-dim)";
+            }
+        });
+
+
+        // --- SISTEM NAVIGASI HALAMAN DALAM DASHBOARD ---
+        const menuLinks = document.querySelectorAll('.sidebar-menu a');
+        const sections = document.querySelectorAll('.page-section');
+
+        menuLinks.forEach(link => {
+            link.addEventListener('click', function(e) {
+                menuLinks.forEach(l => l.classList.remove('active'));
+                this.classList.add('active');
+
+                sections.forEach(section => section.style.display = 'none');
+                const targetId = this.getAttribute('href');
+                const targetSection = document.querySelector(targetId);
+                if(targetSection) {
+                    targetSection.style.display = 'block';
+                }
+            });
+        });
+
+        function handleInitialHash() {
+            if(window.location.hash) {
+                sections.forEach(section => section.style.display = 'none');
+                const activeSection = document.querySelector(window.location.hash);
+                if(activeSection) {
+                    activeSection.style.display = 'block';
+                    menuLinks.forEach(l => l.classList.remove('active'));
+                    const activeLink = document.querySelector(`.sidebar-menu a[href="${window.location.hash}"]`);
+                    if(activeLink) activeLink.classList.add('active');
+                }
+            }
+        }
+
+        window.addEventListener('load', handleInitialHash);
+        window.addEventListener('hashchange', handleInitialHash);
+    </script>
+</body>
+</html>
